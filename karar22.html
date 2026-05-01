@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مكتبة كرار محمد | أوفلاين</title>
+
+<style>
+:root{
+    --bg:#050814;
+    --card:rgba(255,255,255,0.05);
+    --text:#fff;
+    --primary:#00e5ff;
+    --accent:#ff2e88;
+}
+
+body.light{
+    --bg:#f5f7ff;
+    --card:rgba(0,0,0,0.05);
+    --text:#111;
+    --primary:#0066ff;
+    --accent:#ff0055;
+}
+
+body{
+    margin:0;
+    font-family: Tahoma, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+    transition:0.5s;
+}
+
+/* نجوم */
+#stars{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+}
+
+/* هيدر */
+header{
+    text-align:center;
+    padding:50px 20px;
+}
+
+.main-title{
+    font-size:3rem;
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+/* كروت */
+.container{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:30px;
+    padding:20px;
+}
+
+.card{
+    width:300px;
+    background:var(--card);
+    padding:30px;
+    border-radius:20px;
+    backdrop-filter:blur(15px);
+    text-align:center;
+    transition:0.4s;
+}
+
+.card:hover{
+    transform:translateY(-10px);
+    box-shadow:0 0 25px rgba(0,229,255,0.3);
+}
+
+/* زر */
+.btn{
+    display:inline-block;
+    padding:12px 25px;
+    border-radius:30px;
+    border:2px solid var(--primary);
+    color:var(--text);
+    text-decoration:none;
+    margin-top:15px;
+    transition:0.3s;
+    cursor:pointer;
+    background:none;
+}
+
+.btn:hover{
+    background:var(--primary);
+    color:#000;
+}
+
+/* زر الوضع */
+.toggle{
+    position:fixed;
+    top:15px;
+    left:15px;
+    padding:10px 15px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    background:var(--primary);
+}
+
+/* ===== Modal ===== */
+.modal{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,0.7);
+    backdrop-filter:blur(10px);
+}
+
+.modal-content{
+    background:var(--card);
+    padding:30px;
+    border-radius:20px;
+    width:320px;
+    text-align:center;
+    animation:pop 0.3s ease;
+}
+
+@keyframes pop{
+    from{transform:scale(0.8);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+
+.progress{
+    width:100%;
+    height:8px;
+    background:rgba(255,255,255,0.1);
+    border-radius:10px;
+    overflow:hidden;
+    margin:15px 0;
+}
+
+.bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    animation:load 2s forwards;
+}
+
+@keyframes load{
+    to{width:100%;}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<button class="toggle" onclick="toggleMode()">🌙 / ☀️</button>
+
+<header>
+<div>اعداد وترجمة</div>
+<h1 class="main-title">كرار محمد</h1>
+<p>تمت الترجمة باستخدام الذكاء الاصطناعي، نعتذر عن أي نقص أو خطأ غير مقصود</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>ترجمة اتصالات وشبكات الحاسوب</h2>
+<button class="btn" onclick="openModal('book1.pdf')">تحميل الترجمة الكاملة</button>
+</div>
+
+<div class="card">
+<h2>ترجمة تصميم مواقع الويب</h2>
+<button class="btn" onclick="openModal('book2.pdf')">تحميل الترجمة الكاملة</button>
+</div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+<div class="modal-content">
+
+<h3>📄 تحميل الملف</h3>
+<p id="fileName"></p>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<a id="downloadLink" class="btn" download>⬇ تحميل</a>
+<button class="btn" onclick="closeModal()">إغلاق</button>
+
+</div>
+</div>
+
+<script>
+
+/* ===== نجوم أوفلاين ===== */
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let stars = Array(120).fill().map(()=>({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2
+}));
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+for(let s of stars){
+ctx.beginPath();
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+ctx.fillStyle="white";
+ctx.fill();
+
+s.y += 0.5;
+if(s.y > canvas.height) s.y = 0;
+}
+
+requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== صوت hover (أوفلاين) ===== */
+function beep(){
+let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let osc = audioCtx.createOscillator();
+osc.frequency.value = 600;
+osc.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + 0.05);
+}
+
+document.querySelectorAll(".btn").forEach(b=>{
+b.addEventListener("mouseenter", beep);
+});
+
+/* ===== Modal ===== */
+function openModal(file){
+document.getElementById("modal").style.display="flex";
+document.getElementById("fileName").innerText=file;
+document.getElementById("downloadLink").href=file;
+
+let bar=document.getElementById("bar");
+bar.style.animation="none";
+bar.offsetHeight;
+bar.style.animation="load 2s forwards";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+/* ===== Dark / Light ===== */
+function toggleMode(){
+document.body.classList.toggle("light");
+}
+
+</script>
+
+</body>
+</html>
